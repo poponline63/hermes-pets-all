@@ -1,0 +1,12 @@
+name: hermes-pets-all
+version: "0.1.0"
+description: >-
+  Browse every pet installed for this Hermes profile. Ships a desktop pane with thumbnails,
+  search and click-to-adopt (no 60-row cap), plus a read-only list_pets tool so the agent can
+  answer what pets exist and which one is active.
+author: "aei0n"
+requires_hermes: ">=0.19"
+provides_tools:
+  - list_pets
+provides_hooks: []
+provides_middleware: []
