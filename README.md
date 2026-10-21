@@ -10,16 +10,25 @@ The built-in picker (Settings ▸ Appearance ▸ Pet) renders at most **60 rows*
 page slices to 50. A store with a couple of hundred pets is browse-only by typing a search
 term. This plugin reads the same local store with no cap.
 
+## Large libraries
+
+The pane renders **240 pets at a time** and offers *Load more* for the rest. Some community
+packs run past a thousand entries; painting every tile at once stalls the renderer, so the
+page size is fixed and a new search resets it.
+
 ## Requirements
 
-- Hermes desktop. `host.openWorkspace` is used for the pane; on a desktop without it the
-  plugin falls back to a `/pets` page so the feature still exists.
+- Hermes desktop `>=0.19`. `host.openWorkspace` is used for the pane; on a desktop without it
+  the plugin falls back to a `/pets` page so the feature still exists.
 - No API keys, no environment variables, no network access beyond your own local gateway.
 
 ## Install
 
-**From Git** — in the app: `Cmd/Ctrl+K` ▸ **Capabilities** ▸ **Plugins** ▸ *Install from Git*,
-then paste this repository's URL. The app detects `desktop/plugin.js` and installs it into
+**From the catalog** — `hermes plugins install hermes-pets-all`, or Capabilities ▸ Plugins in
+the app. Catalog installs check out the exact commit the listing pins.
+
+**From Git** — `Cmd/Ctrl+K` ▸ **Capabilities** ▸ **Plugins** ▸ *Install from Git*, then paste
+this repository's URL. The app detects `desktop/plugin.js` and installs it into
 `~/.hermes/desktop-plugins/<repo-name>/`.
 
 **By file** — copy `desktop/plugin.js` to `~/.hermes/desktop-plugins/pets-all/plugin.js`.
@@ -47,21 +56,23 @@ fronts the existing pane instead of opening a second one.
 Everything is read-only until you click a tile. Nothing is uploaded, and the plugin never
 touches your config except through `pet.select`.
 
+The agent half adds one read-only tool, `list_pets`, which reports what pets exist and which
+one is active.
+
+## Catalog listing
+
+This plugin is listed in the Nous plugin catalog. Listed installs check out exactly the commit
+the entry pins, and updates reach users only through a reviewed re-pin PR — after which
+`hermes plugins update hermes-pets-all` moves an installed copy forward. The pin is the trust
+model, so there is no in-app self-updater.
+
 ## Compatibility notes
 
 - A contributed full-page route lands inside the workspace zone, so on a layout parked on a
-  session tile the navigation can look dead (the tile stays in front). That is why this
-  plugin opens a **pane** instead.
+  session tile the navigation can look dead (the tile stays in front). That is why this plugin
+  opens a **pane** instead.
 - Runtime desktop plugins live outside the Tailwind content scan, so this plugin styles with
   inline styles and the app's CSS variables rather than utility classes.
-
-## Not a catalog entry
-
-The Nous plugin catalog (`hermes plugins search`, and the catalog pane under Capabilities ▸
-Plugins) lists **agent** plugins: each entry pins a public repo at a full 40-character commit
-SHA, and admission runs `hermes plugins validate`, which requires a `plugin.yaml` (or portable
-`plugin.json`) plus a capability probe of `register(ctx)`. This plugin is desktop-only and
-registers nothing agent-side, so it is not eligible as-is. Distribute it by repository URL.
 
 ## License
 

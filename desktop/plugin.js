@@ -22,6 +22,7 @@ import { host, KEYBINDS_AREA, PALETTE_AREA, STATUSBAR_AREAS } from '@hermes/plug
 const PANE_ID = 'pets-all'
 const THUMB_BATCH = 6
 const GRID_MIN = 140
+const PAGE_SIZE = 240
 
 // The app's own theme variables; fallbacks keep the pane readable if a name moves.
 const T = {
@@ -149,6 +150,7 @@ function PetsAllPane() {
   const { status, pets, active, error, reload, setActive } = useInstalledPets()
   const { cache, tick } = useThumbs(status, pets)
   const [query, setQuery] = useState('')
+  const [limit, setLimit] = useState(PAGE_SIZE)
   const [busy, setBusy] = useState('')
   const [notice, setNotice] = useState('')
 
@@ -158,6 +160,11 @@ function PetsAllPane() {
       ? pets.filter(pet => norm(pet.slug).includes(needle) || norm(pet.displayName).includes(needle))
       : pets
   }, [pets, query])
+
+  // A new search starts at the first page again.
+  useEffect(() => setLimit(PAGE_SIZE), [query])
+
+  const visible = shown.slice(0, limit)
 
   const pick = useCallback(
     async slug => {
@@ -184,7 +191,7 @@ function PetsAllPane() {
     { key: 'head', style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 } },
     createElement('div', { key: 'count', style: { fontSize: 13, color: T.muted } },
       status === 'ready'
-        ? `${shown.length} of ${pets.length} installed pets`
+        ? `${Math.min(limit, shown.length)} shown of ${shown.length} matching (${pets.length} installed)`
         : status === 'error'
           ? 'could not read the pet store'
           : 'loading pets...'
@@ -234,7 +241,7 @@ function PetsAllPane() {
             paddingBottom: 16
           }
         },
-        shown.map(pet =>
+        visible.map(pet =>
           createElement(Tile, {
             key: pet.slug,
             pet,
@@ -243,7 +250,24 @@ function PetsAllPane() {
             busy: busy === pet.slug,
             onPick: pick
           })
-        )
+        ),
+        shown.length > limit
+          ? createElement('button', {
+              key: 'more',
+              type: 'button',
+              onClick: () => setLimit(value => value + PAGE_SIZE),
+              style: {
+                gridColumn: '1 / -1',
+                padding: '8px 16px',
+                borderRadius: 8,
+                border: `1px solid ${T.border}`,
+                background: T.card,
+                color: T.fg,
+                cursor: 'pointer',
+                font: 'inherit'
+              }
+            }, `Load ${Math.min(PAGE_SIZE, shown.length - limit)} more (${shown.length - limit} left)`)
+          : null
       )
 
   return createElement(
