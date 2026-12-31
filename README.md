@@ -74,6 +74,18 @@ model, so there is no in-app self-updater.
 - Runtime desktop plugins live outside the Tailwind content scan, so this plugin styles with
   inline styles and the app's CSS variables rather than utility classes.
 
+## Running the tests
+
+The pane's tests live in `tests/` with their own `package.json`, so the plugin itself still
+ships as a single file. They use Node's built-in test runner (Node 20.6 or later) and React's
+test renderer, and stub the desktop host, so no app or gateway is needed:
+
+```
+cd tests
+npm install
+npm test
+```
+
 ## License
 
 MIT. See `LICENSE`.
