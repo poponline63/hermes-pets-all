@@ -1,0 +1,13 @@
+{
+  "name": "hermes-pets-all-tests",
+  "private": true,
+  "description": "Test harness for desktop/plugin.js. Kept in its own folder so the plugin itself ships no package.json.",
+  "type": "module",
+  "scripts": {
+    "test": "node --import ./register-hooks.mjs --test"
+  },
+  "devDependencies": {
+    "react": "18.3.1",
+    "react-test-renderer": "18.3.1"
+  }
+}

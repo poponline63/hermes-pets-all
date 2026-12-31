@@ -35,6 +35,19 @@ const T = {
 
 const norm = value => String(value || '').trim().toLowerCase()
 
+/** The message of a thrown error, or `fallback` when it carries none. */
+const errorText = (err, fallback) => (err && err.message ? err.message : fallback)
+
+// Shared look of the pane's plain buttons (Refresh, Load more); each adds its own padding.
+const BUTTON_STYLE = {
+  borderRadius: 8,
+  border: `1px solid ${T.border}`,
+  background: T.card,
+  color: T.fg,
+  cursor: 'pointer',
+  font: 'inherit'
+}
+
 function useInstalledPets() {
   const [state, setState] = useState({ status: 'loading', pets: [], active: '', enabled: false, error: '' })
 
@@ -52,7 +65,7 @@ function useInstalledPets() {
       })
       setState({ status: 'ready', pets: rows, active, enabled: Boolean(res && res.enabled), error: '' })
     } catch (err) {
-      setState(prev => ({ ...prev, status: 'error', error: err && err.message ? err.message : String(err) }))
+      setState(prev => ({ ...prev, status: 'error', error: errorText(err, String(err)) }))
     }
   }, [])
 
@@ -175,7 +188,7 @@ function PetsAllPane() {
         setActive(slug)
         setNotice(`${slug} is now active`)
       } catch (err) {
-        setNotice(err && err.message ? err.message : 'could not adopt that pet')
+        setNotice(errorText(err, 'could not adopt that pet'))
       } finally {
         setBusy('')
       }
@@ -216,15 +229,7 @@ function PetsAllPane() {
       key: 'reload',
       type: 'button',
       onClick: () => void reload(),
-      style: {
-        padding: '7px 12px',
-        borderRadius: 8,
-        border: `1px solid ${T.border}`,
-        background: T.card,
-        color: T.fg,
-        cursor: 'pointer',
-        font: 'inherit'
-      }
+      style: { ...BUTTON_STYLE, padding: '7px 12px' }
     }, 'Refresh')
   )
 
@@ -256,16 +261,7 @@ function PetsAllPane() {
               key: 'more',
               type: 'button',
               onClick: () => setLimit(value => value + PAGE_SIZE),
-              style: {
-                gridColumn: '1 / -1',
-                padding: '8px 16px',
-                borderRadius: 8,
-                border: `1px solid ${T.border}`,
-                background: T.card,
-                color: T.fg,
-                cursor: 'pointer',
-                font: 'inherit'
-              }
+              style: { ...BUTTON_STYLE, gridColumn: '1 / -1', padding: '8px 16px' }
             }, `Load ${Math.min(PAGE_SIZE, shown.length - limit)} more (${shown.length - limit} left)`)
           : null
       )
